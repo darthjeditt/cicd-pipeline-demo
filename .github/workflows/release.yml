@@ -13,7 +13,7 @@ jobs:
     env:
       IMAGE: ghcr.io/${{ github.repository }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: docker build --build-arg APP_VERSION=${{ github.ref_name }} -t "$IMAGE:${{ github.ref_name }}" -t "$IMAGE:latest" .
       # The exact image that will be published is the one that gets tested.
       - run: docker run -d --name app -p 8000:8000 "$IMAGE:${{ github.ref_name }}"
