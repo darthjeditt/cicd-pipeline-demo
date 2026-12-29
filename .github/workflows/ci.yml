@@ -34,3 +34,14 @@ jobs:
         with: { python-version: "${{ matrix.python }}", cache: pip, cache-dependency-path: "requirements*.txt" }
       - run: pip install -r requirements-dev.txt
       - run: pytest -q
+
+  image:
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --build-arg APP_VERSION=${{ github.sha }} -t app:ci .
+      - run: docker run -d --name app -p 8000:8000 app:ci
+      - run: scripts/smoke_test.sh http://localhost:8000 ${{ github.sha }}
+      - if: failure()
+        run: docker logs app
